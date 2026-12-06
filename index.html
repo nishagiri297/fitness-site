@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iron Vault Gym | Old-School Hardcore Training</title>
+
+  <!-- Fonts: Bebas Neue (big headings) + Barlow (text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== Colours ===== */
+    :root {
+      --black: #0a0a0a;
+      --dark: #141414;
+      --card: #1c1c1c;
+      --red: #d7261e;
+      --white: #f2efe9;
+      --grey: #8f8f8f;
+    }
+
+    /* ===== Reset ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: "Barlow", Arial, sans-serif; background: var(--black); color: var(--white); line-height: 1.6; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .container { width: 90%; max-width: 1200px; margin: auto; }
+    h1, h2, h3, .logo, .big { font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; letter-spacing: 2px; }
+    .red { color: var(--red); }
+    .label { display: inline-block; color: var(--red); font-weight: 700; font-size: 0.85rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 10px; }
+
+    /* Grainy film texture over the whole page */
+    body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+    /* ===== Navbar ===== */
+    nav { position: fixed; top: 0; width: 100%; z-index: 50; padding: 22px 0; transition: background 0.3s, padding 0.3s; }
+    nav.scrolled { background: rgba(10,10,10,0.95); padding: 12px 0; border-bottom: 2px solid var(--red); }
+    nav .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 2rem; }
+    .logo span { background: var(--red); padding: 0 8px; margin-right: 4px; }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--red); }
+    .menu-btn { display: none; background: none; border: none; color: var(--white); font-size: 2rem; cursor: pointer; position: relative; z-index: 60; }
+
+    /* ===== Buttons ===== */
+    .btn { display: inline-block; background: var(--red); color: var(--white); padding: 15px 36px; font-weight: 700; font-size: 0.9rem;
+      letter-spacing: 3px; text-transform: uppercase; border: 2px solid var(--red); cursor: pointer; transition: background 0.3s, transform 0.3s;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+    .btn:hover { background: transparent; transform: translateY(-3px); }
+    .btn-ghost { background: transparent; border-color: var(--white); }
+    .btn-ghost:hover { border-color: var(--red); color: var(--red); }
+
+    /* ===== Hero ===== */
+    .hero { min-height: 100vh; display: flex; align-items: center; text-align: center; position: relative; overflow: hidden;
+      background: linear-gradient(rgba(10,10,10,0.55), rgba(10,10,10,0.9)), url("images/hero.jpg") center/cover; background-attachment: fixed; }
+    .hero .container { position: relative; z-index: 2; }
+    .hero .small { font-size: clamp(1rem, 2vw, 1.4rem); letter-spacing: 8px; font-weight: 600; margin-bottom: 10px; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+    .hero h1 { font-size: clamp(5rem, 16vw, 13rem); line-height: 0.85; opacity: 0; animation: slam 0.9s 0.4s cubic-bezier(.2,1.4,.4,1) forwards; }
+    .hero h1 .red { display: block; }
+    .hero p { max-width: 560px; margin: 25px auto 35px; font-size: 1.15rem; color: #cfcac2; opacity: 0; animation: fadeUp 0.8s 0.9s forwards; }
+    .hero-btns { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.8s 1.1s forwards; }
+    .est { position: absolute; bottom: 40px; left: 5%; font-family: "Bebas Neue", sans-serif; font-size: 1.3rem; letter-spacing: 4px; color: var(--grey); z-index: 2; }
+    @keyframes slam { from { opacity: 0; transform: scale(1.6); letter-spacing: 30px; } to { opacity: 1; transform: none; letter-spacing: 2px; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: none; } }
+
+    /* ===== Ticker band ===== */
+    .ticker { background: var(--red); overflow: hidden; padding: 14px 0; border-top: 3px solid var(--black); border-bottom: 3px solid var(--black); }
+    .ticker-track { display: flex; width: max-content; animation: scroll 30s linear infinite; }
+    .ticker span { font-family: "Bebas Neue", sans-serif; font-size: 1.8rem; letter-spacing: 3px; padding-right: 45px; white-space: nowrap; }
+    @keyframes scroll { to { transform: translateX(-50%); } }
+
+    /* ===== Sections ===== */
+    section { padding: 110px 0; }
+    .section-head { text-align: center; margin-bottom: 60px; }
+    h2 { font-size: clamp(3rem, 7vw, 5.5rem); line-height: 0.95; }
+
+    /* ===== Stats ===== */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 2px solid #262626; }
+    .stat { padding: 40px 20px; text-align: center; border-right: 2px solid #262626; }
+    .stat:last-child { border-right: none; }
+    .stat .big { font-size: 4.5rem; color: var(--red); line-height: 1; }
+    .stat p { font-weight: 700; letter-spacing: 3px; text-transform: uppercase; font-size: 0.8rem; color: var(--grey); }
+
+    /* ===== Equipment ===== */
+    .equip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .equip { background: var(--card); padding: 35px 28px; border-top: 4px solid var(--red); transition: transform 0.3s, background 0.3s; }
+    .equip:hover { transform: translateY(-8px); background: #222; }
+    .equip .icon { font-size: 2.2rem; margin-bottom: 15px; }
+    .equip h3 { font-size: 2rem; margin-bottom: 12px; }
+    .equip ul { list-style: none; color: var(--grey); }
+    .equip li { padding: 5px 0; border-bottom: 1px solid #2a2a2a; }
+
+    /* ===== Story ===== */
+    .story { background: var(--dark); }
+    .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+    .story-img { position: relative; }
+    .story-img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1) contrast(1.15); }
+    .story-img .stamp { position: absolute; bottom: -25px; right: -25px; background: var(--red); padding: 22px 28px; font-family: "Bebas Neue", sans-serif;
+      font-size: 2rem; line-height: 1; text-align: center; transform: rotate(-6deg); }
+    .story p { color: #cfcac2; margin-bottom: 18px; font-size: 1.05rem; }
+    .timeline { margin-top: 30px; border-left: 3px solid var(--red); padding-left: 25px; }
+    .timeline div { margin-bottom: 18px; }
+    .timeline strong { font-family: "Bebas Neue", sans-serif; font-size: 1.6rem; color: var(--red); letter-spacing: 2px; margin-right: 10px; }
+
+    /* ===== Trainers ===== */
+    .trainer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+    .trainer { position: relative; overflow: hidden; }
+    .trainer img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; filter: grayscale(1); transition: filter 0.5s, transform 0.6s; }
+    .trainer:hover img { filter: grayscale(0); transform: scale(1.06); }
+    .trainer-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 25px; background: linear-gradient(transparent, rgba(10,10,10,0.95)); }
+    .trainer-info h3 { font-size: 2.2rem; line-height: 1; }
+    .trainer-info p { color: var(--red); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 0.8rem; }
+    .trainer-info a { display: inline-block; margin-top: 12px; font-weight: 700; font-size: 0.8rem; letter-spacing: 2px; border-bottom: 2px solid var(--red);
+      max-height: 0; overflow: hidden; opacity: 0; transition: opacity 0.4s, max-height 0.4s; }
+    .trainer:hover .trainer-info a { opacity: 1; max-height: 40px; }
+
+    /* ===== Gallery ===== */
+    .gallery { background: var(--dark); }
+    .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; gap: 12px; }
+    .gallery-grid img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.8); transition: filter 0.4s, transform 0.4s; cursor: zoom-in; }
+    .gallery-grid img:hover { filter: none; transform: scale(1.03); }
+    .gallery-grid .wide { grid-column: span 2; }
+    .gallery-grid .tall { grid-row: span 2; }
+    /* Lightbox */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: grid; place-items: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s; cursor: zoom-out; }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lightbox img { max-width: 90vw; max-height: 85vh; border: 3px solid var(--red); }
+
+    /* ===== Rates ===== */
+    .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 40px; flex-wrap: wrap; }
+    .tab { background: none; border: 2px solid #333; color: var(--white); padding: 12px 28px; font-family: "Barlow", sans-serif; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+    .tab.active, .tab:hover { background: var(--red); border-color: var(--red); }
+    .rates-panel { display: none; }
+    .rates-panel.active { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; animation: fadeUp 0.5s; }
+    .rate { background: var(--card); padding: 40px 30px; text-align: center; border: 2px solid transparent; transition: border-color 0.3s, transform 0.3s; }
+    .rate:hover { border-color: var(--red); transform: translateY(-6px); }
+    .rate h3 { font-size: 1.8rem; color: var(--grey); }
+    .rate .big { font-size: 4.5rem; line-height: 1; margin: 10px 0; }
+    .rate .big small { font-family: "Barlow", sans-serif; font-size: 1rem; color: var(--grey); }
+    .rate p { color: var(--grey); }
+    .rate.best { border-color: var(--red); position: relative; }
+    .rate.best::before { content: "BEST VALUE"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--red);
+      font-weight: 700; font-size: 0.75rem; letter-spacing: 2px; padding: 4px 14px; }
+    .perks { display: flex; justify-content: center; gap: 35px; flex-wrap: wrap; margin-top: 45px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 0.85rem; }
+    .perks span::before { content: "✕ "; color: var(--red); }
+    .discounts { text-align: center; margin-top: 20px; color: var(--grey); }
+
+    /* ===== Hours ===== */
+    .hours { background: var(--dark); }
+    .hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+    .hours-table { width: 100%; border-collapse: collapse; font-size: 1.1rem; }
+    .hours-table td { padding: 16px 0; border-bottom: 1px solid #2a2a2a; }
+    .hours-table td:last-child { text-align: right; font-weight: 700; }
+    .hours-table tr.today td { color: var(--red); }
+    .open-badge { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 2px; margin-bottom: 20px; }
+    .open-badge .dot { width: 12px; height: 12px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 12px #3ddc84; animation: pulse 1.5s infinite; }
+    .open-badge.closed .dot { background: var(--red); box-shadow: 0 0 12px var(--red); }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+
+    /* ===== Testimonials ===== */
+    .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+    .quote { background: var(--card); padding: 40px 32px; position: relative; }
+    .quote::before { content: "“"; position: absolute; top: -10px; left: 25px; font-family: "Bebas Neue", sans-serif; font-size: 7rem; color: var(--red); line-height: 1; }
+    .quote p { margin: 30px 0 20px; font-size: 1.05rem; color: #ddd8d0; }
+    .quote strong { display: block; letter-spacing: 1px; }
+    .quote span { color: var(--grey); font-size: 0.9rem; }
+
+    /* ===== Contact ===== */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; }
+    .contact-info { background: var(--red); padding: 45px; }
+    .contact-info h3 { font-size: 3rem; line-height: 1; margin-bottom: 25px; }
+    .contact-info p { margin-bottom: 18px; font-size: 1.1rem; font-weight: 500; }
+    .map { width: 100%; height: 100%; min-height: 380px; border: 0; filter: grayscale(1) invert(0.92) contrast(0.9); }
+
+    /* ===== Footer ===== */
+    footer { border-top: 2px solid #262626; padding: 45px 0; }
+    footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    footer p { color: var(--grey); font-size: 0.9rem; }
+    .socials { display: flex; gap: 20px; font-weight: 700; letter-spacing: 2px; font-size: 0.85rem; }
+    .socials a:hover { color: var(--red); }
+
+    /* ===== Scroll reveal ===== */
+    .reveal { opacity: 0; transform: translateY(50px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal.show { opacity: 1; transform: none; }
+
+    /* ===== Mobile ===== */
+    @media (max-width: 900px) {
+      .menu-btn { display: block; }
+      .nav-links { position: fixed; inset: 0; background: var(--black); flex-direction: column; justify-content: center; gap: 28px; transform: translateX(100%); transition: transform 0.4s; }
+      .nav-links.open { transform: none; }
+      .nav-links a { font-size: 1.2rem; }
+      .hero { background-attachment: scroll; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(2) { border-right: none; }
+      .stat:nth-child(-n+2) { border-bottom: 2px solid #262626; }
+      .equip-grid { grid-template-columns: repeat(2, 1fr); }
+      .story-grid, .hours-grid, .contact-grid, .quotes, .trainer-grid { grid-template-columns: 1fr; }
+      .rates-panel.active { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 160px; }
+      .story-img .stamp { right: 10px; }
+      .trainer-info a { opacity: 1; max-height: 40px; }
+      section { padding: 85px 0; }
+    }
+    @media (max-width: 500px) { .equip-grid { grid-template-columns: 1fr; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .hero .small, .hero h1, .hero p, .hero-btns, .reveal { opacity: 1; transform: none; }
+    }
+    /* ===== Gallery: fills every spot ===== */
+    .gallery-grid { grid-template-areas: "a a b c" "d e b c" "d e f f"; }
+    .gallery-grid img:nth-child(1) { grid-area: a; }
+    .gallery-grid img:nth-child(2) { grid-area: b; }
+    .gallery-grid img:nth-child(3) { grid-area: c; }
+    .gallery-grid img:nth-child(4) { grid-area: d; }
+    .gallery-grid img:nth-child(5) { grid-area: e; }
+    .gallery-grid img:nth-child(6) { grid-area: f; }
+    @media (max-width: 900px) {
+      .gallery-grid { grid-template-areas: none; }
+      .gallery-grid img { grid-area: auto !important; grid-column: auto !important; grid-row: auto !important; }
+    }
+    .equip .icon svg { width: 42px; height: 42px; fill: none; stroke: var(--red); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s; }
+    .equip:hover .icon svg { transform: scale(1.15) rotate(-6deg); }
+    /* ===== Equipment background photo ===== */
+    #equipment { background: linear-gradient(rgba(10,10,10,0.82), rgba(10,10,10,0.92)), url("images/equipment-bg.jpg") center/cover fixed; }
+    #equipment .equip { background: rgba(28,28,28,0.75); backdrop-filter: blur(6px); }
+    #equipment .equip:hover { background: rgba(40,40,40,0.85); }
+    @media (max-width: 900px) { #equipment { background-attachment: scroll; } }
+    /* ===== Rates background: giant drifting text + glow ===== */
+    #rates { position: relative; overflow: hidden; }
+    #rates::after { content: ""; position: absolute; left: 50%; bottom: -250px; width: 900px; height: 500px; transform: translateX(-50%);
+      background: radial-gradient(ellipse, rgba(215,38,30,0.22), transparent 65%); pointer-events: none; }
+    #rates .container { position: relative; z-index: 1; }
+
+    /* ===== Hours background: warning-tape stripes + giant OPEN ===== */
+    .hours { position: relative; overflow: hidden;
+      background: repeating-linear-gradient(135deg, rgba(215,38,30,0.06) 0 2px, transparent 2px 26px), var(--dark); }
+    .hours::before { content: "OPEN"; position: absolute; left: 2%; top: 50%; transform: translateY(-50%);
+      font-family: "Bebas Neue", sans-serif; font-size: 26vw; line-height: 1; color: transparent; -webkit-text-stroke: 3px rgba(215,38,30,0.32); pointer-events: none; }
+    .hours .container { position: relative; z-index: 1; }
+    .hours-table { background: rgba(10,10,10,0.6); backdrop-filter: blur(4px); }
+    .hours-table td { padding-left: 18px; padding-right: 18px; }
+    /* ===== Testimonials: red glow + nicer cards ===== */
+    #reviews { position: relative; overflow: hidden; }
+    #reviews::before { content: ""; position: absolute; left: 50%; top: 45%; width: 1000px; height: 550px; transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, rgba(215,38,30,0.2), transparent 65%); pointer-events: none; }
+    #reviews .container { position: relative; z-index: 1; }
+    #reviews .quote { border-left: 3px solid rgba(215,38,30,0.9); transition: transform 0.3s, box-shadow 0.3s; }
+    #reviews .quote:hover { transform: translateY(-8px); box-shadow: 0 20px 45px rgba(215,38,30,0.25); }
+    #reviews .quote::after { content: "★★★★★"; position: absolute; top: 28px; right: 28px; color: rgba(215,38,30,1); letter-spacing: 3px; font-size: 0.85rem; }
+
+    /* ===== Contact: glow behind the box + map border ===== */
+    #contact { position: relative; overflow: hidden; }
+    #contact::before { content: ""; position: absolute; left: -150px; bottom: -200px; width: 800px; height: 600px;
+      background: radial-gradient(ellipse, rgba(215,38,30,0.22), transparent 65%); pointer-events: none; }
+    #contact .container { position: relative; z-index: 1; }
+    #contact .contact-info { box-shadow: 0 25px 60px rgba(215,38,30,0.35); }
+    #contact .map { border: 2px solid rgba(215,38,30,0.5); }
+    /* ===== Story: red spotlight behind the photo + giant outlined 1989 ===== */
+    #story { position: relative; overflow: hidden; }
+    #story::before { content: ""; position: absolute; left: 5%; top: 50%; width: 750px; height: 750px; transform: translateY(-50%);
+      background: radial-gradient(circle, rgba(215,38,30,0.25), transparent 62%); pointer-events: none; }
+    #story::after { content: "1989"; position: absolute; right: -2%; bottom: -6%; font-family: "Bebas Neue", sans-serif; font-size: 24vw; line-height: 1;
+      color: transparent; -webkit-text-stroke: 3px rgba(215,38,30,0.28); pointer-events: none; }
+    #story .container { position: relative; z-index: 1; }
+    #story .story-img img { box-shadow: 0 30px 70px rgba(215,38,30,0.3); }
+
+    /* ===== Trainers: stage spotlights from above ===== */
+    #trainers { position: relative; overflow: hidden; }
+    #trainers::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(160deg, rgba(215,38,30,0.18) 0%, transparent 35%),
+        linear-gradient(200deg, rgba(215,38,30,0.18) 0%, transparent 35%),
+        radial-gradient(ellipse at 50% 0%, rgba(215,38,30,0.22), transparent 55%); }
+    #trainers .container { position: relative; z-index: 1; }
+    #trainers .trainer { transition: transform 0.4s, box-shadow 0.4s; }
+    #trainers .trainer:hover { transform: translateY(-10px); box-shadow: 0 25px 60px rgba(215,38,30,0.35); }
+
+    /* ===== Gallery: blueprint grid lines + soft glow ===== */
+    #gallery { position: relative; overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 60%, rgba(215,38,30,0.18), transparent 60%),
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 60px 60px,
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 60px 60px,
+        var(--dark); }
+    #gallery .gallery-grid img { outline: 1px solid rgba(215,38,30,0); outline-offset: -1px; transition: filter 0.4s, transform 0.4s, outline-color 0.4s; }
+    #gallery .gallery-grid img:hover { outline-color: rgba(215,38,30,0.9); }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <div class="container">
+      <a href="#" class="logo"><span>IRON</span>VAULT</a>
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu">☰</button>
+      <div class="nav-links" id="nav-links">
+        <a href="#equipment">Equipment</a>
+        <a href="#story">Story</a>
+        <a href="#trainers">Trainers</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#rates">Rates</a>
+        <a href="#contact" class="btn">Day Pass</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container">
+      <div class="small">WELCOME TO THE LEGENDARY</div>
+      <h1>IRON <span class="red">VAULT</span></h1>
+      <p>No mirrors-and-smoothies nonsense. Just heavy iron, loud music and people who came to work.</p>
+      <div class="hero-btns">
+        <a href="#rates" class="btn">See Rates</a>
+        <a href="#gallery" class="btn btn-ghost">Take the Tour</a>
+      </div>
+    </div>
+    <div class="est">EST. 1989</div>
+  </header>
+
+  <!-- Ticker -->
+  <div class="ticker">
+    <div class="ticker-track">
+      <span>NO CONTRACTS ✕</span><span>NO INITIATION FEES ✕</span><span>FREE WEIGHTS ✕</span><span>POWERLIFTING ✕</span><span>BODYBUILDING ✕</span><span>STRONGMAN ✕</span>
+      <span>NO CONTRACTS ✕</span><span>NO INITIATION FEES ✕</span><span>FREE WEIGHTS ✕</span><span>POWERLIFTING ✕</span><span>BODYBUILDING ✕</span><span>STRONGMAN ✕</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <section>
+    <div class="container stats reveal">
+      <div class="stat"><div class="big"><span class="count" data-target="35">0</span>+</div><p>Years of iron</p></div>
+      <div class="stat"><div class="big"><span class="count" data-target="40">0</span>K</div><p>Square feet</p></div>
+      <div class="stat"><div class="big"><span class="count" data-target="300">0</span>+</div><p>Machines</p></div>
+      <div class="stat"><div class="big"><span class="count" data-target="5">0</span></div><p>Full dumbbell sets</p></div>
+    </div>
+  </section>
+
+  <!-- Equipment -->
+  <section id="equipment">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="label">The Arsenal</span>
+        <h2>Our <span class="red">Equipment</span></h2>
+      </div>
+      <div class="equip-grid">
+        <div class="equip reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg></div><h3>Strength</h3><ul><li>Plate-loaded machines</li><li>Selectorized stations</li><li>Cable crossovers</li><li>Leg press &amp; hack squat</li></ul></div>
+        <div class="equip reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 7a3 3 0 0 1 6 0"/><path d="M8 7h8l2 4a6 6 0 1 1-12 0z"/></svg></div><h3>Free Weights</h3><ul><li>Dumbbells to 200 lb</li><li>Olympic benches</li><li>Kettlebells</li><li>EZ &amp; specialty bars</li></ul></div>
+        <div class="equip reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M20.8 6.6a5 5 0 0 0-8.8-2.2A5 5 0 0 0 3.2 6.6c-.9 4 3.8 7.7 8.8 12.4 5-4.7 9.7-8.4 8.8-12.4z"/><path d="M3 12h4l2-3 3 6 2-3h7"/></svg></div><h3>Cardio</h3><ul><li>Treadmills &amp; stair climbers</li><li>Air bikes</li><li>Rowers</li><li>Sled push turf</li></ul></div>
+        <div class="equip reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Power Lifting</h3><ul><li>Competition racks</li><li>Deadlift platforms</li><li>Calibrated plates</li><li>Chains &amp; bands</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section id="story" class="story">
+    <div class="container story-grid">
+      <div class="story-img reveal">
+        <img src="images/story.jpg" alt="Old-school weight room at Iron Vault">
+        <div class="stamp">SINCE<br>1989</div>
+      </div>
+      <div class="reveal">
+        <span class="label">Our Story</span>
+        <h2>Built In A <span class="red">Basement</span></h2>
+        <p>Iron Vault started with two friends, one barbell and a garage full of rusty plates. What began as weekend training sessions turned into the city's most respected hardcore gym.</p>
+        <p>Decades later, the music is still loud, the chalk is still everywhere, and the only thing we care about is helping you get stronger.</p>
+        <div class="timeline">
+          <div><strong>1989</strong> First workouts in a basement</div>
+          <div><strong>1996</strong> Opened our first real gym</div>
+          <div><strong>2010</strong> Moved to a 40,000 sq ft warehouse</div>
+          <div><strong>TODAY</strong> Home to thousands of lifters</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trainers -->
+  <section id="trainers">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="label">Coaches</span>
+        <h2>Meet The <span class="red">Trainers</span></h2>
+      </div>
+      <div class="trainer-grid">
+        <div class="trainer reveal"><img src="images/trainer1.jpg" alt="Trainer Sofia Reyes coaching a client"><div class="trainer-info"><h3>Sofia Reyes</h3><p>Personal Training</p><a href="#contact">CONNECT →</a></div></div>
+        <div class="trainer reveal"><img src="images/trainer2.jpg" alt="Trainer Jake Morrison"><div class="trainer-info"><h3>Jake Morrison</h3><p>Bodybuilding</p><a href="#contact">CONNECT →</a></div></div>
+        <div class="trainer reveal"><img src="images/trainer3.jpg" alt="Trainer Elena Brooks coaching a squat"><div class="trainer-info"><h3>Elena Brooks</h3><p>Strength &amp; Conditioning</p><a href="#contact">CONNECT →</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" class="gallery">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="label">The Tour</span>
+        <h2>Inside The <span class="red">Vault</span></h2>
+      </div>
+      <div class="gallery-grid reveal">
+        <img src="images/gallery1.jpg" alt="Free weight area" class="wide">
+        <img src="images/gallery2.jpg" alt="Dumbbell rack" class="tall">
+        <img src="images/gallery3.jpg" alt="Squat racks">
+        <img src="images/gallery4.jpg" alt="Lifter training">
+        <img src="images/gallery5.jpg" alt="Cardio floor">
+        <img src="images/gallery6.jpg" alt="Deadlift platform" class="wide">
+      </div>
+    </div>
+  </section>
+
+  <!-- Rates -->
+  <section id="rates">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="label">Membership</span>
+        <h2>Hours &amp; <span class="red">Rates</span></h2>
+      </div>
+      <div class="tabs reveal">
+        <button class="tab active" data-panel="passes">Passes</button>
+        <button class="tab" data-panel="monthly">Memberships</button>
+      </div>
+      <div class="rates-panel active" id="passes">
+        <div class="rate"><h3>Day Pass</h3><div class="big">$15</div><p>One full day of training</p></div>
+        <div class="rate best"><h3>10-Visit Pass</h3><div class="big">$120</div><p>Use anytime, never expires</p></div>
+        <div class="rate"><h3>Week Pass</h3><div class="big">$35</div><p>7 days, unlimited visits</p></div>
+      </div>
+      <div class="rates-panel" id="monthly">
+        <div class="rate"><h3>Monthly</h3><div class="big">$55<small>/mo</small></div><p>Cancel anytime</p></div>
+        <div class="rate best"><h3>6 Months</h3><div class="big">$280</div><p>Save $50</p></div>
+        <div class="rate"><h3>Annual</h3><div class="big">$499</div><p>Best price per month</p></div>
+      </div>
+      <div class="perks reveal"><span>No contracts</span><span>No initiation fee</span><span>No hidden costs</span></div>
+      <p class="discounts reveal">Discounts for students, seniors, first responders and couples. Just ask at the front desk.</p>
+    </div>
+  </section>
+
+  <!-- Hours -->
+  <section class="hours">
+    <div class="container hours-grid">
+      <div class="reveal">
+        <span class="label">When To Train</span>
+        <h2>Gym <span class="red">Hours</span></h2>
+        <div class="open-badge" id="open-badge"><span class="dot"></span><span id="open-text">CHECKING...</span></div>
+      </div>
+      <table class="hours-table reveal" id="hours-table">
+        <tr data-day="1"><td>Monday</td><td>5:00 AM – 11:00 PM</td></tr>
+        <tr data-day="2"><td>Tuesday</td><td>5:00 AM – 11:00 PM</td></tr>
+        <tr data-day="3"><td>Wednesday</td><td>5:00 AM – 11:00 PM</td></tr>
+        <tr data-day="4"><td>Thursday</td><td>5:00 AM – 11:00 PM</td></tr>
+        <tr data-day="5"><td>Friday</td><td>5:00 AM – 10:00 PM</td></tr>
+        <tr data-day="6"><td>Saturday</td><td>7:00 AM – 8:00 PM</td></tr>
+        <tr data-day="0"><td>Sunday</td><td>7:00 AM – 6:00 PM</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="reviews">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="label">Members Say</span>
+        <h2>Word On The <span class="red">Floor</span></h2>
+      </div>
+      <div class="quotes">
+        <div class="quote reveal"><p>Best gym I've ever trained in. No distractions, just iron and good people.</p><strong>Mike D.</strong><span>Member since 2012</span></div>
+        <div class="quote reveal"><p>Finally a place with enough squat racks. I hit a 200 kg deadlift here last month.</p><strong>Sara L.</strong><span>Powerlifter</span></div>
+        <div class="quote reveal"><p>Old-school feel, friendly crew and the dumbbells go all the way up. Love it.</p><strong>Ryan P.</strong><span>Bodybuilder</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="container contact-grid">
+      <div class="contact-info reveal">
+        <h3>Come Train<br>With Us</h3>
+        <p>📍 1200 Industrial Ave, Springfield</p>
+        <p>📞 (555) 123-4567</p>
+        <p>✉️ lift@ironvaultgym.com</p>
+        <p>First visit? Your day pass is on us. 💪</p>
+      </div>
+      <iframe class="map reveal" title="Map to Iron Vault Gym"
+        src="https://www.google.com/maps?q=Springfield,Illinois&output=embed" loading="lazy"></iframe>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <a href="#" class="logo"><span>IRON</span>VAULT</a>
+      <p>© 2026 Iron Vault Gym. Demo website.</p>
+      <div class="socials"><a href="#">INSTAGRAM</a><a href="#">FACEBOOK</a><a href="#">YOUTUBE</a></div>
+    </div>
+  </footer>
+
+  <!-- Gallery lightbox -->
+  <div class="lightbox" id="lightbox"><img src="" alt=""></div>
+
+  <script>
+    // 1. Navbar gets a background after scrolling
+    const navbar = document.getElementById("navbar");
+    window.addEventListener("scroll", function () { navbar.classList.toggle("scrolled", window.scrollY > 50); });
+
+    // 2. Mobile menu
+    const menuBtn = document.getElementById("menu-btn");
+    const navLinks = document.getElementById("nav-links");
+    menuBtn.addEventListener("click", function () {
+      navLinks.classList.toggle("open");
+      menuBtn.textContent = navLinks.classList.contains("open") ? "✕" : "☰";
+    });
+    navLinks.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { navLinks.classList.remove("open"); menuBtn.textContent = "☰"; });
+    });
+
+    // 3. Fade sections in on scroll
+    const revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add("show"); revealObserver.unobserve(entry.target); }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach(function (el) { revealObserver.observe(el); });
+
+    // 4. Count-up numbers
+    const countObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        const el = entry.target, target = +el.dataset.target;
+        let n = 0;
+        const step = Math.max(1, Math.ceil(target / 50));
+        const timer = setInterval(function () {
+          n += step;
+          if (n >= target) { n = target; clearInterval(timer); }
+          el.textContent = n;
+        }, 30);
+        countObserver.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll(".count").forEach(function (el) { countObserver.observe(el); });
+
+    // 5. Rates tabs
+    document.querySelectorAll(".tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+        document.querySelectorAll(".rates-panel").forEach(function (p) { p.classList.remove("active"); });
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.panel).classList.add("active");
+      });
+    });
+
+    // 6. Highlight today + show "Open now" / "Closed"
+    const hoursByDay = { 0: [7, 18], 1: [5, 23], 2: [5, 23], 3: [5, 23], 4: [5, 23], 5: [5, 22], 6: [7, 20] };
+    const now = new Date();
+    const today = now.getDay();
+    const todayRow = document.querySelector('#hours-table tr[data-day="' + today + '"]');
+    if (todayRow) todayRow.classList.add("today");
+    const hour = now.getHours() + now.getMinutes() / 60;
+    const isOpen = hour >= hoursByDay[today][0] && hour < hoursByDay[today][1];
+    document.getElementById("open-text").textContent = isOpen ? "OPEN NOW" : "CLOSED NOW";
+    document.getElementById("open-badge").classList.toggle("closed", !isOpen);
+
+    // 7. Gallery lightbox: click a photo to see it big
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = lightbox.querySelector("img");
+    document.querySelectorAll(".gallery-grid img").forEach(function (img) {
+      img.addEventListener("click", function () {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("open");
+      });
+    });
+    lightbox.addEventListener("click", function () { lightbox.classList.remove("open"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") lightbox.classList.remove("open"); });
+  </script>
+
+</body>
+</html>
